@@ -1,0 +1,60 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { LanguageProvider } from './context/LanguageContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import PublicRoute from './components/PublicRoute';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
+import ChatPage from './pages/ChatPage';
+import EmergencyPage from './pages/EmergencyPage';
+import ResourcesPage from './pages/ResourcesPage';
+import AdminPanel from './pages/AdminPanel';
+import DonatePage from './pages/DonatePage';
+import DetailsPage from './pages/DetailsPage';
+import AboutPage from './pages/AboutPage';
+import ContactPage from './pages/ContactPage';
+import NgoDashboard from './pages/NgoDashboard';
+import VolunteerDashboard from './pages/VolunteerDashboard';
+import JobSearchPage from './pages/JobSearchPage';
+import EmergencySosCenter from './components/EmergencySosCenter';
+
+function App() {
+  return (
+    <LanguageProvider>
+    <AuthProvider>
+      <BrowserRouter>
+        {/* Listens for real-time SOS alerts whenever an NGO/Volunteer/Admin is logged in,
+            regardless of which page they're on — with alarm + enable-alerts gating. */}
+        <EmergencySosCenter />
+        <Routes>
+          {/* Public — no login required */}
+          <Route path="/"          element={<Dashboard />} />
+          <Route path="/about"     element={<AboutPage />} />
+          <Route path="/resources" element={<ResourcesPage />} />
+          <Route path="/emergency" element={<EmergencyPage />} />
+          <Route path="/contact"   element={<ContactPage />} />
+          <Route path="/donate"    element={<DonatePage />} />
+          <Route path="/details/:type" element={<DetailsPage />} />
+
+          {/* Auth */}
+          <Route path="/login"    element={<PublicRoute><Login /></PublicRoute>} />
+          <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+
+          {/* Protected — role-restricted on both frontend (here) and backend (JWT-derived role) */}
+          <Route path="/dashboard"  element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/chat"       element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
+          <Route path="/jobs"       element={<ProtectedRoute roles={['user']}><JobSearchPage /></ProtectedRoute>} />
+          <Route path="/ngo"        element={<ProtectedRoute roles={['ngo']}><NgoDashboard /></ProtectedRoute>} />
+          <Route path="/volunteer"  element={<ProtectedRoute roles={['ngo_volunteer']}><VolunteerDashboard /></ProtectedRoute>} />
+          <Route path="/admin"      element={<ProtectedRoute roles={['admin']}><AdminPanel /></ProtectedRoute>} />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+    </LanguageProvider>
+  );
+}
+
+export default App;
